@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teka-Teki Silang: Kemahiran Keusahawanan (Edisi Gelap Kontras)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom Scrollbar for elegant feel in dark mode */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 3px;
+    }
+    /* Pulse Animation for Active Clue */
+    @keyframes subtlePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1), 0 2px 4px -1px rgba(16, 185, 129, 0.06); }
+      50% { transform: scale(0.995); box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2), 0 4px 6px -2px rgba(16, 185, 129, 0.1); }
+    }
+    .active-clue-card {
+      animation: subtlePulse 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-emerald-500/20 selection:text-emerald-300">
+
+  <!-- TOP BAR (TEMA GELAP) -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40 px-4 py-3 sm:px-6 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+      <!-- Title & Branding -->
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-emerald-500/10 rounded-lg border border-emerald-500/30">
+          <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            Kembara Usahawan <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30 font-semibold">Crossword</span>
+          </h1>
+          <p class="text-xs text-slate-400">Uji Mindamu Tentang Kemahiran Keusahawanan</p>
+        </div>
+      </div>
+
+      <!-- Dashboard / Game Stats -->
+      <div class="flex items-center gap-3 sm:gap-4 text-sm">
+        <!-- Timer -->
+        <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="font-mono font-bold text-slate-200" id="timer">00:00</span>
+        </div>
+
+        <!-- Score -->
+        <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-2">
+          <span class="text-slate-400 font-medium">Markah:</span>
+          <span class="font-bold text-emerald-400" id="score">1000</span>
+        </div>
+
+        <!-- Sound Button -->
+        <button id="soundToggle" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition" title="Pasang/Senyap Bunyi">
+          <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zm11.364-5l3.536 3.536m0-3.536L16.95 13.536"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN GAME AREA -->
+  <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 flex-grow w-full flex flex-col lg:flex-row gap-6">
+    
+    <!-- LEFT SIDE: PUZZLE GRID -->
+    <div class="flex-grow lg:w-3/5 flex flex-col gap-4">
+      
+      <!-- Live Instruction Bar (Dark theme) -->
+      <div id="activeClueDisplay" class="bg-gradient-to-r from-emerald-950/40 to-slate-900/60 border border-emerald-500/20 rounded-xl p-4 flex items-start gap-3 shadow-md active-clue-card">
+        <div class="bg-emerald-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg text-sm shrink-0 shadow-md shadow-emerald-500/20" id="clueBadge">
+          Mula
+        </div>
+        <div class="flex-grow">
+          <p class="text-xs text-emerald-400 font-bold tracking-wider uppercase" id="clueDirection">Petunjuk Semasa</p>
+          <p class="text-sm sm:text-base text-slate-200 font-semibold mt-0.5" id="clueText">Klik mana-mana kotak putih pada teka-teki silang untuk memulakan permainan!</p>
+        </div>
+      </div>
+
+      <!-- Scrollable Grid Container - Dark Theme container background -->
+      <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 sm:p-6 shadow-md overflow-auto max-h-[60vh] flex">
+        <!-- The responsive grid wrapper with 'm-auto' for centering -->
+        <div class="relative select-none m-auto" id="crosswordGridWrapper">
+          <div id="gridContainer" class="grid gap-0.5 sm:gap-1 bg-slate-950 p-2 sm:p-4 rounded-lg border border-slate-800">
+            <!-- Dynamic Grid Generation goes here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Scroll Notice Helper -->
+      <p class="text-xs text-slate-500 text-center flex items-center justify-center gap-1">
+        <svg class="w-4 h-4 text-emerald-500 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+        </svg>
+        Gunakan jari anda untuk menatal (scroll) grid jika teka-teki kelihatan terpotong.
+      </p>
+
+      <!-- Mini Utilities (Dark theme styled) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800 shadow-md">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="checkAnswers()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-lg shadow-md shadow-emerald-500/10 hover:shadow-emerald-500/20 transition flex items-center gap-1.5 text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Semak Jawapan
+          </button>
+          
+          <!-- Hints Dropdown Button Group -->
+          <div class="relative inline-block text-left" id="hintMenuContainer">
+            <button onclick="toggleHintMenu()" class="px-3.5 py-2 bg-slate-850 hover:bg-slate-800 text-slate-200 font-semibold rounded-lg border border-slate-700 transition flex items-center gap-1.5 text-sm">
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              Menu Bantuan
+            </button>
+            <div id="hintDropdown" class="hidden absolute left-0 mt-2 w-48 bg-slate-900 border border-slate-800 rounded-lg shadow-xl z-50">
+              <div class="py-1">
+                <button onclick="revealActiveLetter()" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  Dedah Huruf Semasa (-50)
+                </button>
+                <button onclick="revealActiveWord()" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-slate-800 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                  Dedah Perkataan Semasa (-150)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="confirmReset()" class="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-semibold rounded-lg border border-rose-500/20 transition flex items-center gap-1.5 text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18.5M6 16h.01M12 16h.01M18 16h.01M6 12h.01M12 12h.01M18 12h.01M6 8h.01M12 8h.01M18 8h.01"/>
+          </svg>
+          Mula Semula
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: CLUES PANE -->
+    <div class="lg:w-2/5 flex flex-col gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-md flex-grow flex flex-col justify-between min-h-[400px]">
+        <div>
+          <!-- Pane Tabs -->
+          <div class="flex items-center justify-between border-b border-slate-850 pb-3 mb-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+              </svg>
+              Daftar Petunjuk
+            </h2>
+            <span class="text-xs bg-slate-850 text-slate-300 px-2 py-1 rounded-md border border-slate-800 font-mono font-semibold">
+              9 Perkataan Utama
+            </span>
+          </div>
+
+          <!-- Clues Categories -->
+          <div class="space-y-5">
+            <!-- ACROSS (MELINTANG) -->
+            <div>
+              <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                Melintang (Across)
+              </h3>
+              <div class="space-y-2 pr-1" id="acrossClues">
+                <!-- Dynamic Across Clues -->
+              </div>
+            </div>
+
+            <!-- DOWN (MENEGAK) -->
+            <div>
+              <h3 class="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 bg-cyan-500 rounded-full"></span>
+                Menegak (Down)
+              </h3>
+              <div class="space-y-2 pr-1" id="downClues">
+                <!-- Dynamic Down Clues -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Tracker Bar -->
+        <div class="mt-6 pt-4 border-t border-slate-850">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+            <span>Perkembangan Teka-Teki</span>
+            <span class="font-bold text-emerald-400" id="progressPercentage">0%</span>
+          </div>
+          <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-850">
+            <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-cyan-500 h-full w-0 transition-all duration-500 ease-out"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- KEYBOARD COMPONENT FOR TOUCH DEVICES -->
+  <section class="max-w-7xl mx-auto px-4 pb-6 w-full">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 shadow-md">
+      <div class="flex items-center justify-between mb-2 px-1">
+        <span class="text-xs text-slate-400 font-semibold flex items-center gap-1">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          Sesuai untuk skrin sentuh & Canva Embed
+        </span>
+        <button id="toggleKeyboardBtn" onclick="toggleKeyboard()" class="text-xs font-bold text-emerald-400 hover:text-emerald-300">
+          Sembunyi Papan Kekunci
+        </button>
+      </div>
+      
+      <div id="virtualKeyboard" class="grid grid-cols-10 gap-1.5 sm:gap-2 max-w-2xl mx-auto">
+        <!-- Letter Keys dynamically injected -->
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO EMBED IN CANVA FOOTER -->
+  <footer class="bg-slate-950 border-t border-slate-900 py-4 px-6 text-center text-xs text-slate-500">
+    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>© 2026 Kemahiran Keusahawanan Interaktif. Hak Cipta Terpelihara.</span>
+      <button onclick="toggleHowToEmbed()" class="text-emerald-400 hover:underline flex items-center gap-1 font-semibold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Bagaimana memasukkan ini ke Canva?
+      </button>
+    </div>
+  </footer>
+
+  <!-- POPUP MODALS -->
+  
+  <!-- 1. Victory Modal (Dark Style) -->
+  <div id="victoryModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-slate-900 border border-emerald-500/20 rounded-2xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl relative overflow-hidden">
+      <!-- Decorator glow -->
+      <div class="absolute -top-12 -left-12 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl"></div>
+      <div class="absolute -bottom-12 -right-12 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl"></div>
+      
+      <div class="inline-flex p-4 bg-emerald-500/20 rounded-full text-emerald-400 border border-emerald-500/30 mb-4 animate-bounce">
+        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+        </svg>
+      </div>
+
+      <h3 class="text-2xl font-extrabold text-white mb-2">Syabas, Usahawan Cemerlang!</h3>
+      <p class="text-sm text-slate-300 mb-6 leading-relaxed">Anda telah menyelesaikan Teka-Teki Silang Kemahiran Keusahawanan dengan jayanya!</p>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-850">
+          <div class="text-xs text-slate-400 font-semibold">Masa Diambil</div>
+          <div class="text-lg font-bold text-emerald-400 mt-1" id="finalTime">00:00</div>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-850">
+          <div class="text-xs text-slate-400 font-semibold">Markah Akhir</div>
+          <div class="text-lg font-bold text-emerald-400 mt-1" id="finalScore">1000</div>
+        </div>
+      </div>
+
+      <button onclick="closeVictoryModal()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-xl transition shadow-lg shadow-emerald-500/20 hover:scale-[1.02]">
+        Main Lagi
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Confirm Reset Modal (Dark Style) -->
+  <div id="resetModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-sm w-full text-center shadow-2xl">
+      <h3 class="text-lg font-bold text-white mb-2">Mula Semula Teka-Teki?</h3>
+      <p class="text-sm text-slate-400 mb-6">Semua jawapan semasa anda akan dikosongkan dan pemasa akan disetkan semula.</p>
+      <div class="flex gap-3">
+        <button onclick="closeResetModal()" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-lg border border-slate-750 transition">
+          Batal
+        </button>
+        <button onclick="resetGame()" class="flex-1 py-2 bg-rose-500 hover:bg-rose-650 text-white font-bold rounded-lg transition">
+          Sahkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Canva Embed Info Modal (Dark Style) -->
+  <div id="canvaEmbedModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+        <h3 class="text-lg font-bold text-white">Panduan Integrasi Canva</h3>
+        <button onclick="toggleHowToEmbed()" class="text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+        <p>Aplikasi ini dibina khas untuk berfungsi secara interaktif di dalam slaid pembentangan atau laman web Canva.</p>
+        <div class="space-y-2">
+          <h4 class="font-bold text-emerald-400 flex items-center gap-1.5 text-xs uppercase tracking-wider">Langkah-langkah:</h4>
+          <ol class="list-decimal pl-5 space-y-2 text-slate-450">
+            <li>Hantar/Muat naik fail HTML ini ke mana-mana pengehosan web kegemaran anda (seperti Github Pages, Vercel, Netlify atau Google Drive).</li>
+            <li>Salin pautan laman web (*URL*) tersebut.</li>
+            <li>Buka Canva anda, pilih bahagian <strong class="text-white">"Apps" / "Aplikasi"</strong> di panel sebelah kiri.</li>
+            <li>Cari <strong class="text-white">"Embeds"</strong>, tampal (*paste*) pautan laman web tadi.</li>
+            <li>Canva akan memaparkan teka-teki silang interaktif ini secara langsung dalam slaid pembentangan anda!</li>
+          </ol>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-850 text-xs text-slate-500 text-center">
+          Tiada pepijat, mesra sentuhan telefon pintar, dan tidak memerlukan pangkalan data luar.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFETTI CANVAS -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <script>
+    // Audio Context Setup
+    let audioCtx = null;
+    let isSoundMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playSound(type) {
+      if (isSoundMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'type') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, now);
+        gainNode.gain.setValueAtTime(0.05, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else if (type === 'success') {
+        // Melodic Chime
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now); // A4
+        osc.frequency.setValueAtTime(554.37, now + 0.1); // C#5
+        osc.frequency.setValueAtTime(659.25, now + 0.2); // E5
+        osc.frequency.setValueAtTime(880, now + 0.3); // A5
+        gainNode.gain.setValueAtTime(0.15, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      } else if (type === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        gainNode.gain.setValueAtTime(0.1, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'hint') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1320, now + 0.15);
+        gainNode.gain.setValueAtTime(0.08, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+    }
+
+    // Toggle Sound Logic
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      isSoundMuted = !isSoundMuted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', isSoundMuted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !isSoundMuted);
+    });
+
+    // 20x40 Fully-connected precalculated Grid Layout (Guarantees zero-bug rendering)
+    const totalRows = 20;
+    const totalCols = 40;
+
+    const wordsData = [
+      {
+        id: "1_down",
+        number: 1,
+        word: "BUDAYATERBUKA",
+        clue: "Sikap organisasi yang sedia menerima pandangan, maklum balas, dan idea baharu secara positif.",
+        direction: "down",
+        row: 0,
+        col: 26,
+        clean: "BUDAYATERBUKA"
+      },
+      {
+        id: "2_across",
+        number: 2,
+        word: "BERORIENTASIPASUKAN",
+        clue: "Mengutamakan sinergi, harmoni, dan kerjasama kumpulan untuk mencapai misi perniagaan.",
+        direction: "across",
+        row: 3,
+        col: 9,
+        clean: "BERORIENTASIPASUKAN"
+      },
+      {
+        id: "2_down",
+        number: 2,
+        word: "BERORIENTASIHASIL",
+        clue: "Fokus usahawan sepenuhnya kepada pencapaian sasaran, kualiti tinggi, dan keuntungan pelaburan.",
+        direction: "down",
+        row: 3,
+        col: 9,
+        clean: "BERORIENTASIHASIL"
+      },
+      {
+        id: "3_across",
+        number: 3,
+        word: "BERWAWASAN",
+        clue: "Mempunyai hala tuju yang jelas, matlamat jangka panjang, dan pandangan jauh masa depan.",
+        direction: "across",
+        row: 4,
+        col: 8,
+        clean: "BERWAWASAN"
+      },
+      {
+        id: "4_down",
+        number: 4,
+        word: "JARINGAN",
+        clue: "Jalinan hubungan strategik untuk berkongsi ilmu, modal, dan peluang perniagaan baharu.",
+        direction: "down",
+        row: 7,
+        col: 29,
+        clean: "JARINGAN"
+      },
+      {
+        id: "5_down",
+        number: 5,
+        word: "PROAKTIF",
+        clue: "Sentiasa mengambil inisiatif dan bertindak awal tanpa menunggu arahan bagi memanfaatkan peluang.",
+        direction: "down",
+        row: 7,
+        col: 34,
+        clean: "PROAKTIF"
+      },
+      {
+        id: "6_across",
+        number: 6,
+        word: "AMBILRISIKO",
+        clue: "Keberanian menghadapi ketidakpastian demi mencipta inovasi dan memacu kejayaan.",
+        direction: "across",
+        row: 9,
+        col: 24,
+        clean: "AMBILRISIKO"
+      },
+      {
+        id: "7_across",
+        number: 7,
+        word: "TELITI",
+        clue: "Sikap sangat cermat, mendalam, dan mengutamakan ketepatan sebelum membuat keputusan.",
+        direction: "across",
+        row: 12,
+        col: 34,
+        clean: "TELITI"
+      },
+      {
+        id: "8_across",
+        number: 8,
+        word: "GAGALADALAHPILIHAN",
+        clue: "Prinsip keusahawanan yang melihat setiap kesilapan sebagai ruang belajar untuk bangkit semula.",
+        direction: "across",
+        row: 16,
+        col: 0,
+        clean: "GAGALADALAHPILIHAN"
+      }
+    ];
+
+    // Game states
+    let grid = Array(totalRows).fill(null).map(() => Array(totalCols).fill(null));
+    let cellAnswers = Array(totalRows).fill(null).map(() => Array(totalCols).fill(''));
+    let activeCell = { row: null, col: null };
+    let activeDirection = 'across'; // 'across' or 'down'
+    let timerInterval = null;
+    let secondsElapsed = 0;
+    let score = 1000;
+    let keyboardVisible = true;
+
+    // Initialize cross-referencing cell map to support multiple words intersecting
+    function setupGrid() {
+      // Clear
+      grid = Array(totalRows).fill(null).map(() => Array(totalCols).fill(null));
+
+      wordsData.forEach(w => {
+        for (let i = 0; i < w.clean.length; i++) {
+          const r = w.direction === 'across' ? w.row : w.row + i;
+          const c = w.direction === 'across' ? w.col + i : w.col;
+          
+          if (!grid[r][c]) {
+            grid[r][c] = {
+              letter: w.clean[i],
+              words: [w.id],
+              isStarting: i === 0,
+              number: i === 0 ? w.number : null
+            };
+          } else {
+            // Overlapping cell
+            grid[r][c].words.push(w.id);
+            if (i === 0) {
+              grid[r][c].isStarting = true;
+              grid[r][c].number = w.number;
+            }
+          }
+        }
+      });
+    }
+
+    // Render Grid to DOM
+    function renderGrid() {
+      const container = document.getElementById('gridContainer');
+      container.innerHTML = '';
+      container.style.gridTemplateColumns = `repeat(${totalCols}, minmax(0, 1fr))`;
+
+      // Set explicit grid-width based on columns
+      container.style.width = `${totalCols * 36}px`;
+
+      for (let r = 0; r < totalRows; r++) {
+        for (let c = 0; c < totalCols; c++) {
+          const cell = grid[r][c];
+          const div = document.createElement('div');
+          
+          if (cell) {
+            // Playable cell (White base, grey border)
+            div.className = `relative w-8 h-8 sm:w-9 sm:h-9 bg-white border border-slate-300 flex items-center justify-center rounded cursor-pointer transition-all duration-150 group hover:border-emerald-500`;
+            div.id = `cell-${r}-${c}`;
+            
+            // Cell Number label (if word start)
+            if (cell.number) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'absolute top-0.5 left-0.5 text-[8px] font-extrabold text-slate-500 select-none leading-none';
+              numSpan.innerText = cell.number;
+              div.appendChild(numSpan);
+            }
+
+            // User input container - Dark bold text inside the white cellbox
+            const valueSpan = document.createElement('span');
+            valueSpan.className = 'text-sm font-extrabold text-slate-950 uppercase select-none pointer-events-none mt-1';
+            valueSpan.id = `val-${r}-${c}`;
+            valueSpan.innerText = cellAnswers[r][c] || '';
+            div.appendChild(valueSpan);
+
+            // Click listener
+            div.addEventListener('click', () => handleCellClick(r, c));
+          } else {
+            // Inactive block (Dark background blending with black page)
+            div.className = 'w-8 h-8 sm:w-9 sm:h-9 bg-slate-950/60';
+          }
+          container.appendChild(div);
+        }
+      }
+    }
+
+    // Render clues dynamically to the pane
+    function renderClues() {
+      const acrossContainer = document.getElementById('acrossClues');
+      const downContainer = document.getElementById('downClues');
+
+      acrossContainer.innerHTML = '';
+      downContainer.innerHTML = '';
+
+      wordsData.forEach(w => {
+        const item = document.createElement('div');
+        item.id = `clue-item-${w.id}`;
+        item.className = 'p-2.5 rounded-lg border border-slate-800 bg-slate-950/40 hover:bg-slate-800/60 cursor-pointer transition text-xs flex gap-2.5';
+        
+        item.innerHTML = `
+          <div class="w-6 h-6 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center font-bold font-mono text-slate-300 shrink-0 shadow-sm">
+            ${w.number}
+          </div>
+          <div>
+            <p class="text-slate-200 font-semibold leading-normal">${w.clue}</p>
+            <span class="text-[10px] text-slate-450 font-bold tracking-wider uppercase mt-1 inline-block">${w.clean.length} Huruf</span>
+          </div>
+        `;
+
+        item.addEventListener('click', () => {
+          activeDirection = w.direction;
+          handleCellClick(w.row, w.col);
+        });
+
+        if (w.direction === 'across') {
+          acrossContainer.appendChild(item);
+        } else {
+          downContainer.appendChild(item);
+        }
+      });
+    }
+
+    // Highlight selected word path (White cell background with Emerald accents)
+    function highlightSelectedWord() {
+      // Clean previous highlight
+      document.querySelectorAll('[id^="cell-"]').forEach(el => {
+        el.classList.remove('bg-emerald-50', 'bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-500', 'bg-emerald-200/60', 'border-emerald-400');
+        el.classList.add('bg-white', 'border-slate-300');
+      });
+
+      document.querySelectorAll('[id^="clue-item-"]').forEach(el => {
+        el.classList.remove('border-emerald-500/30', 'bg-emerald-500/5');
+      });
+
+      if (activeCell.row === null || activeCell.col === null) return;
+
+      const cell = grid[activeCell.row][activeCell.col];
+      if (!cell) return;
+
+      // Find active word ID matching current direction
+      let activeWordId = cell.words.find(id => {
+        const w = wordsData.find(wd => wd.id === id);
+        return w && w.direction === activeDirection;
+      });
+
+      // Fallback if direction doesn't match
+      if (!activeWordId && cell.words.length > 0) {
+        activeWordId = cell.words[0];
+        const w = wordsData.find(wd => wd.id === activeWordId);
+        activeDirection = w.direction;
+      }
+
+      if (!activeWordId) return;
+
+      const activeWord = wordsData.find(w => w.id === activeWordId);
+      
+      // Update Active Clue Display
+      document.getElementById('clueBadge').innerText = `${activeWord.number} ${activeWord.direction === 'across' ? 'Melintang' : 'Menegak'}`;
+      document.getElementById('clueDirection').innerText = `Petunjuk ${activeWord.direction === 'across' ? 'Melintang' : 'Menegak'}`;
+      document.getElementById('clueText').innerText = activeWord.clue;
+
+      // Highlight active clue card
+      const clueItem = document.getElementById(`clue-item-${activeWordId}`);
+      if (clueItem) {
+        clueItem.classList.add('border-emerald-500/30', 'bg-emerald-500/5');
+        clueItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // Highlight grid path
+      for (let i = 0; i < activeWord.clean.length; i++) {
+        const r = activeWord.direction === 'across' ? activeWord.row : activeWord.row + i;
+        const c = activeWord.direction === 'across' ? activeWord.col + i : activeWord.col;
+
+        const cellEl = document.getElementById(`cell-${r}-${c}`);
+        if (cellEl) {
+          if (r === activeCell.row && c === activeCell.col) {
+            cellEl.classList.remove('bg-white', 'border-slate-300');
+            cellEl.classList.add('bg-emerald-100', 'border-emerald-600', 'ring-2', 'ring-emerald-500');
+          } else {
+            cellEl.classList.remove('bg-white', 'border-slate-300');
+            cellEl.classList.add('bg-emerald-50', 'border-emerald-400/40');
+          }
+        }
+      }
+    }
+
+    // Handle interactive cell clicks
+    function handleCellClick(row, col) {
+      initAudio();
+      
+      // Toggle direction if clicking current active cell
+      if (activeCell.row === row && activeCell.col === col) {
+        const cell = grid[row][col];
+        if (cell && cell.words.length > 1) {
+          activeDirection = activeDirection === 'across' ? 'down' : 'across';
+        }
+      } else {
+        activeCell.row = row;
+        activeCell.col = col;
+      }
+
+      highlightSelectedWord();
+    }
+
+    // Handle physical/virtual typing
+    function typeLetter(letter) {
+      if (activeCell.row === null || activeCell.col === null) return;
+
+      const r = activeCell.row;
+      const c = activeCell.col;
+
+      playSound('type');
+      cellAnswers[r][c] = letter.toUpperCase();
+      
+      const valSpan = document.getElementById(`val-${r}-${c}`);
+      if (valSpan) valSpan.innerText = letter.toUpperCase();
+
+      updateProgress();
+      moveToNextCell();
+    }
+
+    // Move focus forward along word direction
+    function moveToNextCell() {
+      if (activeCell.row === null || activeCell.col === null) return;
+
+      const cell = grid[activeCell.row][activeCell.col];
+      const activeWordId = cell.words.find(id => {
+        const w = wordsData.find(wd => wd.id === id);
+        return w && w.direction === activeDirection;
+      });
+
+      if (!activeWordId) return;
+      const activeWord = wordsData.find(w => w.id === activeWordId);
+
+      // Current index in active word
+      const index = activeDirection === 'across' 
+        ? activeCell.col - activeWord.col 
+        : activeCell.row - activeWord.row;
+
+      if (index < activeWord.clean.length - 1) {
+        // Increment
+        activeCell.col = activeDirection === 'across' ? activeCell.col + 1 : activeCell.col;
+        activeCell.row = activeDirection === 'across' ? activeCell.row : activeCell.row + 1;
+      }
+
+      highlightSelectedWord();
+    }
+
+    // Move focus backward on Delete / Backspace
+    function handleBackspace() {
+      if (activeCell.row === null || activeCell.col === null) return;
+
+      const r = activeCell.row;
+      const c = activeCell.col;
+
+      playSound('type');
+
+      // Clear current cell first
+      cellAnswers[r][c] = '';
+      const valSpan = document.getElementById(`val-${r}-${c}`);
+      if (valSpan) valSpan.innerText = '';
+
+      const cell = grid[r][c];
+      const activeWordId = cell.words.find(id => {
+        const w = wordsData.find(wd => wd.id === id);
+        return w && w.direction === activeDirection;
+      });
+
+      if (!activeWordId) return;
+      const activeWord = wordsData.find(w => w.id === activeWordId);
+
+      const index = activeDirection === 'across' 
+        ? c - activeWord.col 
+        : r - activeWord.row;
+
+      if (index > 0) {
+        // Decrement position
+        activeCell.col = activeDirection === 'across' ? c - 1 : c;
+        activeCell.row = activeDirection === 'across' ? r : r - 1;
+      }
+
+      updateProgress();
+      highlightSelectedWord();
+    }
+
+    // Dynamic Progress Bar updates
+    function updateProgress() {
+      let totalActiveCells = 0;
+      let filledActiveCells = 0;
+
+      for (let r = 0; r < totalRows; r++) {
+        for (let c = 0; c < totalCols; c++) {
+          if (grid[r][c]) {
+            totalActiveCells++;
+            if (cellAnswers[r][c] !== '') {
+              filledActiveCells++;
+            }
+          }
+        }
+      }
+
+      const percent = Math.round((filledActiveCells / totalActiveCells) * 100);
+      document.getElementById('progressPercentage').innerText = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+    }
+
+    // Keyboard Event Listener (for physical keyboards)
+    window.addEventListener('keydown', (e) => {
+      if (activeCell.row === null || activeCell.col === null) return;
+
+      // Handle alphabets
+      if (e.key.length === 1 && e.key.match(/[a-z]/i)) {
+        typeLetter(e.key);
+        e.preventDefault();
+      }
+      // Handle backspace
+      else if (e.key === 'Backspace') {
+        handleBackspace();
+        e.preventDefault();
+      }
+      // Navigational arrows
+      else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        let nr = activeCell.row;
+        let nc = activeCell.col;
+
+        if (e.key === 'ArrowUp' && nr > 0 && grid[nr-1][nc]) nr--;
+        if (e.key === 'ArrowDown' && nr < totalRows - 1 && grid[nr+1][nc]) nr++;
+        if (e.key === 'ArrowLeft' && nc > 0 && grid[nr][nc-1]) nc--;
+        if (e.key === 'ArrowRight' && nc < totalCols - 1 && grid[nr][nc+1]) nc++;
+
+        if (nr !== activeCell.row || nc !== activeCell.col) {
+          activeCell.row = nr;
+          activeCell.col = nc;
+          highlightSelectedWord();
+        }
+        e.preventDefault();
+      }
+    });
+
+    // Check Answers Engine
+    function checkAnswers() {
+      let correct = true;
+      let incorrectCellsCount = 0;
+      let totalCells = 0;
+
+      for (let r = 0; r < totalRows; r++) {
+        for (let c = 0; c < totalCols; c++) {
+          if (grid[r][c]) {
+            totalCells++;
+            const userAns = cellAnswers[r][c] || '';
+            const correctAns = grid[r][c].letter;
+
+            const cellEl = document.getElementById(`cell-${r}-${c}`);
+            if (cellEl) {
+              if (userAns === correctAns) {
+                // Correct feedback: soft emerald fill, legible dark text
+                cellEl.classList.remove('bg-white', 'border-slate-300', 'bg-rose-100', 'border-rose-400');
+                cellEl.classList.add('bg-emerald-100', 'border-emerald-600');
+              } else if (userAns !== '') {
+                // Incorrect feedback: soft rose fill
+                cellEl.classList.remove('bg-white', 'border-slate-300', 'bg-emerald-100', 'border-emerald-500');
+                cellEl.classList.add('bg-rose-100', 'border-rose-400');
+                correct = false;
+                incorrectCellsCount++;
+              } else {
+                correct = false;
+              }
+            }
+          }
+        }
+      }
+
+      if (correct) {
+        playSound('success');
+        stopTimer();
+        triggerConfetti();
+        
+        // Show Victory Overlay
+        document.getElementById('finalTime').innerText = document.getElementById('timer').innerText;
+        document.getElementById('finalScore').innerText = score;
+        document.getElementById('victoryModal').classList.remove('hidden');
+      } else {
+        playSound('error');
+        // Subtract score penalties for wrong solutions
+        if (incorrectCellsCount > 0) {
+          adjustScore(-10 * incorrectCellsCount);
+        }
+      }
+    }
+
+    // Virtual Keyboard Generation (Dark themed keys)
+    function buildVirtualKeyboard() {
+      const keyboard = document.getElementById('virtualKeyboard');
+      keyboard.innerHTML = '';
+
+      const rows = [
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'DEL'],
+        ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'CHECK']
+      ];
+
+      rows.forEach((row, i) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = "flex justify-center gap-1.5 sm:gap-2 w-full col-span-10";
+
+        row.forEach(key => {
+          const btn = document.createElement('button');
+          
+          if (key === 'DEL') {
+            btn.className = "bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 font-bold px-3 py-3 rounded-lg text-xs transition active:scale-95 shrink-0";
+            btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414A2 2 0 0010.828 19H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/></svg>`;
+            btn.addEventListener('click', () => handleBackspace());
+          } else if (key === 'CHECK') {
+            btn.className = "bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-3 py-3 rounded-lg text-xs tracking-wider transition active:scale-95 flex items-center justify-center gap-1 shadow-sm";
+            btn.innerHTML = `SEMAK`;
+            btn.style.flexGrow = 1.5;
+            btn.addEventListener('click', () => checkAnswers());
+          } else {
+            btn.className = "bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-bold px-3 py-3 rounded-lg text-xs sm:text-sm transition active:scale-95 flex-1 min-w-[28px] max-w-[42px] shadow-sm";
+            btn.innerText = key;
+            btn.addEventListener('click', () => typeLetter(key));
+          }
+
+          rowDiv.appendChild(btn);
+        });
+
+        keyboard.appendChild(rowDiv);
+      });
+    }
+
+    // Toggle Keyboard Panel
+    function toggleKeyboard() {
+      const keyboard = document.getElementById('virtualKeyboard');
+      const btn = document.getElementById('toggleKeyboardBtn');
+      keyboardVisible = !keyboardVisible;
+      
+      keyboard.classList.toggle('hidden', !keyboardVisible);
+      btn.innerText = keyboardVisible ? 'Sembunyi Papan Kekunci' : 'Tunjukkan Papan Kekunci';
+    }
+
+    // Hints Menu togglers
+    function toggleHintMenu() {
+      const dropdown = document.getElementById('hintDropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    // Hide hint menu when clicking outside
+    window.addEventListener('click', (e) => {
+      const container = document.getElementById('hintMenuContainer');
+      const dropdown = document.getElementById('hintDropdown');
+      if (container && !container.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // Reveal single letter hint
+    function revealActiveLetter() {
+      if (activeCell.row === null || activeCell.col === null) return;
+      const r = activeCell.row;
+      const c = activeCell.col;
+      const correctChar = grid[r][c].letter;
+
+      playSound('hint');
+      cellAnswers[r][c] = correctChar;
+      const valSpan = document.getElementById(`val-${r}-${c}`);
+      if (valSpan) valSpan.innerText = correctChar;
+
+      // Highlight correctness immediately with high readability
+      const cellEl = document.getElementById(`cell-${r}-${c}`);
+      cellEl.classList.add('bg-emerald-100', 'border-emerald-600');
+
+      adjustScore(-50);
+      updateProgress();
+      moveToNextCell();
+      document.getElementById('hintDropdown').classList.add('hidden');
+    }
+
+    // Reveal complete word hint
+    function revealActiveWord() {
+      if (activeCell.row === null || activeCell.col === null) return;
+      const r = activeCell.row;
+      const c = activeCell.col;
+      
+      const cell = grid[r][c];
+      const activeWordId = cell.words.find(id => {
+        const w = wordsData.find(wd => wd.id === id);
+        return w && w.direction === activeDirection;
+      });
+
+      if (!activeWordId) return;
+      const activeWord = wordsData.find(w => w.id === activeWordId);
+
+      playSound('hint');
+      for (let i = 0; i < activeWord.clean.length; i++) {
+        const targetR = activeWord.direction === 'across' ? activeWord.row : activeWord.row + i;
+        const targetC = activeWord.direction === 'across' ? activeWord.col + i : activeWord.col;
+
+        cellAnswers[targetR][targetC] = activeWord.clean[i];
+        
+        const valSpan = document.getElementById(`val-${targetR}-${targetC}`);
+        if (valSpan) valSpan.innerText = activeWord.clean[i];
+
+        const cellEl = document.getElementById(`cell-${targetR}-${targetC}`);
+        if (cellEl) {
+          cellEl.classList.add('bg-emerald-100', 'border-emerald-600');
+        }
+      }
+
+      adjustScore(-150);
+      updateProgress();
+      document.getElementById('hintDropdown').classList.add('hidden');
+    }
+
+    // Adjusting score limits
+    function adjustScore(amount) {
+      score = Math.max(0, score + amount);
+      document.getElementById('score').innerText = score;
+    }
+
+    // Timer Mechanics
+    function startTimer() {
+      secondsElapsed = 0;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        // Slowly reduce score based on time passing
+        if (secondsElapsed % 30 === 0) {
+          adjustScore(-10);
+        }
+        
+        const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+        const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    // Stop timer loop
+    function stopTimer() {
+      clearInterval(timerInterval);
+    }
+
+    // Reset modals
+    function confirmReset() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    // Close Victory Modal
+    function closeVictoryModal() {
+      document.getElementById('victoryModal').classList.add('hidden');
+      resetGame();
+    }
+
+    // Complete Reset
+    function resetGame() {
+      closeResetModal();
+      cellAnswers = Array(totalRows).fill(null).map(() => Array(totalCols).fill(''));
+      activeCell = { row: null, col: null };
+      score = 1000;
+      document.getElementById('score').innerText = score;
+      
+      setupGrid();
+      renderGrid();
+      updateProgress();
+      startTimer();
+
+      // Clear instruction text
+      document.getElementById('clueBadge').innerText = "Mula";
+      document.getElementById('clueDirection').innerText = "Petunjuk Semasa";
+      document.getElementById('clueText').innerText = "Klik mana-mana kotak putih pada teka-teki silang untuk memulakan permainan!";
+    }
+
+    function toggleHowToEmbed() {
+      const modal = document.getElementById('canvaEmbedModal');
+      modal.classList.toggle('hidden');
+    }
+
+    // Confetti Effects
+    let confettiActive = false;
+    let confettiParticles = [];
+    const colors = ['#10b981', '#06b6d4', '#f59e0b', '#ec4899', '#3b82f6'];
+
+    function triggerConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+      
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      
+      confettiActive = true;
+      confettiParticles = [];
+
+      for (let i = 0; i < 150; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedX: Math.random() * 4 - 2,
+          speedY: Math.random() * 5 + 3,
+          rotation: Math.random() * 360,
+          rotationSpeed: Math.random() * 10 - 5
+        });
+      }
+
+      function animateConfetti() {
+        if (!confettiActive) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let activeCount = 0;
+        confettiParticles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rotation += p.rotationSpeed;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+
+          if (p.y < canvas.height) {
+            activeCount++;
+          }
+        });
+
+        if (activeCount > 0) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          confettiActive = false;
+          canvas.classList.add('hidden');
+        }
+      }
+
+      animateConfetti();
+    }
+
+    // Resize canvas on resize
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confettiCanvas');
+      if (canvas && confettiActive) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+
+    // Start-up triggers
+    window.onload = function() {
+      setupGrid();
+      renderGrid();
+      renderClues();
+      buildVirtualKeyboard();
+      startTimer();
+    };
+
+  </script>
+</body>
+</html>
